@@ -1,0 +1,5 @@
+<svg width="120" height="32" viewBox="0 0 120 32" xmlns="http://www.w3.org/2000/svg">
+  <rect x="0" y="4" width="24" height="24" rx="7" fill="#6D5AE6"/>
+  <path d="M8 16.5L13 21.5L22 10.5" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <text x="32" y="21" font-family="Inter, system-ui, sans-serif" font-size="14" font-weight="700" fill="#151530">Qualicheck</text>
+</svg>
