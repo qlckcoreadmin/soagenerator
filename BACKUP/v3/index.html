@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Qualicheck CMS · Reporting</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="css/styles.css" />
+
+<!-- Export libraries (CDN only, no build step) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body>
+
+<div class="app-shell">
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <img src="assets/logo-placeholder.svg" alt="Qualicheck logo" />
+    </div>
+
+    <nav class="sidebar-nav" id="sidebarNav">
+
+      <div class="nav-group">
+        <button class="nav-item expanded" data-nav-toggle="reporting">
+          <span class="nav-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M4 19V5a1 1 0 0 1 1-1h9l6 6v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1Z" stroke="currentColor" stroke-width="1.6"/><path d="M8 13h8M8 17h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          </span>
+          Reporting
+          <svg class="nav-chevron" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="nav-subitems open" data-nav-subitems="reporting">
+          <button class="nav-subitem active" data-route="reporting/soa">SOA Generator</button>
+        </div>
+      </div>
+
+      <div class="nav-group">
+        <button class="nav-item" data-route="patient-registration">
+          <span class="nav-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.2" stroke="currentColor" stroke-width="1.6"/><path d="M5 20c0-3.9 3.1-7 7-7s7 3.1 7 7" stroke="currentColor" stroke-width="1.6"/></svg>
+          </span>
+          Patient Registration
+        </button>
+      </div>
+
+      <div class="nav-group">
+        <button class="nav-item" data-route="payables">
+          <span class="nav-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="3" y="6" width="18" height="13" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M3 10h18" stroke="currentColor" stroke-width="1.6"/></svg>
+          </span>
+          Payables
+        </button>
+      </div>
+
+      <div class="nav-group">
+        <button class="nav-item" data-route="expenses">
+          <span class="nav-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 3v18M17 7.5c0-1.9-2.2-3-5-3s-5 1.2-5 3 2.2 2.6 5 3 5 1.2 5 3-2.2 3-5 3-5-1.1-5-3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          </span>
+          Expenses
+        </button>
+      </div>
+
+      <div class="nav-group">
+        <button class="nav-item" data-route="inventory">
+          <span class="nav-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M3 8l9-5 9 5-9 5-9-5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M3 8v8l9 5 9-5V8" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+          </span>
+          Inventory
+        </button>
+      </div>
+
+      <div class="nav-group">
+        <button class="nav-item" data-route="administration">
+          <span class="nav-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.6"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4.9a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.5a7 7 0 0 0-2 1.2l-2.4-.9-2 3.4 2 1.6a7 7 0 0 0 0 2.4l-2 1.6 2 3.4 2.4-.9a7 7 0 0 0 2 1.2L10 21h4l.5-2.5a7 7 0 0 0 2-1.2l2.4.9 2-3.4-2-1.6c.07-.4.1-.8.1-1.2Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+          </span>
+          Administration
+        </button>
+      </div>
+
+    </nav>
+
+    <div class="sidebar-footer">Qualicheck Diagnostic Clinic<br/>CMS v0.1 (preview)</div>
+  </aside>
+
+  <!-- ============ MAIN COLUMN ============ -->
+  <div class="main-col">
+
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+        <div class="breadcrumb" id="breadcrumb">Reporting / <strong>SOA Generator</strong></div>
+      </div>
+      <div class="topbar-right">
+        <div class="user-chip">
+          <img src="assets/avatar-placeholder.svg" alt="User avatar" />
+          <span>IT Dept</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="content">
+
+      <!-- ===== SOA Generator view ===== -->
+      <section class="view" id="view-reporting-soa">
+        <div class="page-header">
+          <span class="pill">Reporting</span>
+          <h1 style="margin-top:8px;">Statement of Account Generator</h1>
+          <p>Generate, preview, and export partner SOAs for any date range.</p>
+        </div>
+
+        <!-- ===== Step 1: Company full name ===== -->
+        <div class="card step-card" id="step1Card">
+          <div class="step-header">
+            <div class="step-badge">1</div>
+            <div>
+              <div class="card-title" style="margin-bottom:2px;">Company Name</div>
+              <div class="card-subtitle" style="margin-bottom:0;">Enter the full company name exactly as it should appear on the printed statement.</div>
+            </div>
+          </div>
+
+          <div class="step-body">
+            <div class="field" style="max-width:420px;">
+              <label for="fCompanyName">Company full name</label>
+              <input type="text" id="fCompanyName" placeholder="" autocomplete="off" />
+            </div>
+            <div class="form-actions">
+              <button type="button" class="btn btn-primary" id="step1ContinueBtn">
+                Continue to Filters
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <span id="step1Hint" class="field-hint"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== Step 1 (collapsed) summary bar ===== -->
+        <button type="button" class="step1-summary-bar hidden" id="step1SummaryBar">
+          <span class="step1-summary-left">
+            <span class="step-badge done">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <span class="step1-summary-text">
+              <span class="step1-summary-label">Company Name</span>
+              <span class="step1-summary-value" id="step1SummaryValue">—</span>
+            </span>
+          </span>
+          <span class="step1-summary-edit">
+            Edit
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M4 21l1-4L16.5 5.5a2.1 2.1 0 0 1 3 3L8 20l-4 1Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+          </span>
+        </button>
+
+        <!-- ===== Step 2: Filters ===== -->
+        <div class="card hidden" id="step2Card">
+          <div class="step-header">
+            <div class="step-badge">2</div>
+            <div>
+              <div class="card-title" style="margin-bottom:2px;">Filters</div>
+              <div class="card-subtitle" style="margin-bottom:0;">Select a partner and date range to pull matching transactions.</div>
+            </div>
+          </div>
+
+          <form id="soaFilterForm">
+            <div class="form-grid">
+              <div class="field">
+                <label for="fPartner">Partner</label>
+                <select id="fPartner" required>
+                  <option value="">Loading partners…</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="fFrom">Date from</label>
+                <input type="date" id="fFrom" required />
+              </div>
+              <div class="field">
+                <label for="fTo">Date to</label>
+                <input type="date" id="fTo" required />
+              </div>
+              <div class="field">
+                <label for="fStatementNo">Statement #</label>
+                <input type="text" id="fStatementNo" placeholder="" />
+              </div>
+              <div class="field">
+                <label for="fCustomerId">Customer ID</label>
+                <input type="text" id="fCustomerId" placeholder="" />
+              </div>
+              <div class="field">
+                <label for="fDueDate">Payment due date</label>
+                <input type="date" id="fDueDate" />
+              </div>
+              <div class="field">
+                <label for="fExcess">Excess payment (₱)</label>
+                <input type="number" id="fExcess" step="0.01" min="0" placeholder="0.00" />
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" id="generateBtn">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Generate
+              </button>
+              <span id="filterStatus" class="field-hint"></span>
+            </div>
+          </form>
+        </div>
+
+        <!-- Loading -->
+        <div class="card hidden" id="loadingCard">
+          <div class="empty-state">
+            <div class="icon-tile lavender">
+              <span class="spinner" style="border-color:rgba(109,90,230,0.25); border-top-color:var(--color-primary);"></span>
+            </div>
+            <h3>Fetching records…</h3>
+            <p>Pulling matching transactions from the ledger.</p>
+          </div>
+        </div>
+
+        <!-- Empty state -->
+        <div class="card hidden" id="emptyCard">
+          <div class="empty-state">
+            <div class="icon-tile peach">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M3 7h18M3 12h18M3 17h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M17 15l4 4m0-4l-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </div>
+            <h3>No records found for this period</h3>
+            <p>Try a wider date range or double-check the selected partner, then generate again.</p>
+          </div>
+        </div>
+
+        <!-- Preview + export -->
+        <div class="card hidden" id="resultCard">
+          <div class="preview-toolbar">
+            <div>
+              <div class="card-title" style="margin-bottom:2px;">Preview</div>
+              <div class="card-subtitle" style="margin-bottom:0;" id="resultSummary"></div>
+            </div>
+            <div style="display:flex; gap:10px; align-items:center;">
+              <label class="with-sign-toggle" for="withSignCheckbox">
+                <input type="checkbox" id="withSignCheckbox" />
+                <span>With Sign</span>
+              </label>
+              <button class="btn btn-secondary btn-sm" id="exportXlsxBtn">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 3v12m0 0l4-4m-4 4l-4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                Download XLSX
+              </button>
+              <button class="btn btn-primary btn-sm" id="exportPdfBtn">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 3v12m0 0l4-4m-4 4l-4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                Download PDF
+              </button>
+            </div>
+          </div>
+
+          <div class="preview-scroll">
+            <!-- Print/PDF-ready template, modeled on the official SOA letterhead.
+                 Also used as the on-screen preview. -->
+            <div id="soa-template">
+
+              <div class="soa-letterhead">
+                <img class="doc-logo" id="docLogo" src="assets/soa-letterhead.png" alt="SOA letterhead" />
+                <table class="soa-id-box">
+                  <tr><th>Date</th><td id="docDate">—</td></tr>
+                  <tr><th>Statement #</th><td id="docStatementNo">—</td></tr>
+                  <tr><th>Customer ID</th><td id="docCustomerId">—</td></tr>
+                </table>
+              </div>
+
+              <h1 class="soa-doc-title">Statement of Account</h1>
+
+              <div class="soa-summary-grid">
+                <div class="soa-company-box">
+                  <div class="soa-company-box-label">Company Name</div>
+                  <div class="soa-company-box-name" id="docPartnerName">—</div>
+                </div>
+                <table class="soa-charges-box">
+                  <tr><td>New Charges</td><td class="num" id="docNewCharges">₱0.00</td></tr>
+                  <tr><td>Excess payment</td><td class="num" id="docExcess">₱0.00</td></tr>
+                  <tr class="grand"><td>Total Balance Due</td><td class="num" id="docTotal">₱0.00</td></tr>
+                  <tr><td>Payment Due Date</td><td class="num" id="docDueDate">—</td></tr>
+                </table>
+              </div>
+
+              <table class="soa-doc-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Patient's Name</th>
+                    <th>Procedures</th>
+                    <th class="num">Charges</th>
+                    <th class="num">Pax</th>
+                    <th class="num">Line Total</th>
+                  </tr>
+                </thead>
+                <tbody id="docTableBody">
+                  <!-- rows injected by soa-generator.js -->
+                </tbody>
+                <tfoot>
+                  <tr class="soa-balance-row">
+                    <td colspan="5">Account Current Balance</td>
+                    <td class="num" id="docCurrentBalance">₱0.00</td>
+                  </tr>
+                </tfoot>
+              </table>
+
+              <div class="soa-final-balance">
+                <strong>Account Current Balance:</strong> <span id="docCurrentBalanceDisplay">₱0.00</span>
+              </div>
+
+              <div class="soa-footer-section">
+                <p class="soa-note">
+                  Please settle the total balance due on or before the payment due date.<br />
+                  Thank you for your business!
+                </p>
+
+                <div class="soa-signature">
+                  <div class="soa-signature-block">
+                    <div class="sig-label">Prepared By:</div>
+                    <div class="sig-image-wrap">
+                      <img class="sig-image sig-hidden" id="docSignatureImg" src="assets/signature-placeholder.svg" alt="Signature" />
+                    </div>
+                    <div class="sig-name" id="docPreparedBy">Renalyn R. Bautista</div>
+                    <div class="sig-role">Marketing Manager</div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ===== Coming soon view (shared by all other sidebar routes) ===== -->
+      <section class="view" id="view-coming-soon">
+        <div class="page-header">
+          <span class="pill" id="comingSoonPill">Module</span>
+          <h1 style="margin-top:8px;" id="comingSoonTitle">Coming Soon</h1>
+        </div>
+        <div class="card">
+          <div class="coming-soon">
+            <div class="icon-tile sky">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"/><path d="M12 7v5l3.5 2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            </div>
+            <h3 id="comingSoonHeading">This module is coming soon</h3>
+            <p>We're still building this part of the CMS. Reporting → SOA Generator is ready to use in the meantime.</p>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<script src="js/gsheet-api.js"></script>
+<script src="js/soa-generator.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

@@ -91,9 +91,17 @@ case-insensitive "contains" match on its own name — so most new partners
 need zero code changes; only ones with special matching rules need an entry
 added to `PARTNER_PATTERNS`.
 
-## Notes on pagination
+## Notes on pagination, margins & orientation
 
-The on-screen/PDF template inserts a page-break class every 22 rows and PDF
-export uses `html2pdf.js`'s CSS pagebreak mode, so long statements split
-cleanly across pages. Adjust `ROWS_PER_PAGE` in `js/soa-generator.js` if
-your letterhead margins need a different threshold.
+"Download PDF" delegates to the browser's native print flow (`window.print()`,
+same as Ctrl/Cmd+P), so the exported PDF is exactly the print-ready layout.
+The line-item table flows continuously across pages — its header row repeats
+on every page and each `<tr>` is marked `break-inside: avoid` — instead of
+forcing a fixed number of rows per page, so long statements never get cut
+mid-page or restart with an inconsistent gap. Page margins are set to
+"Narrow" (0.5in on all sides, baked into `#soa-template`'s own padding, with
+`@page { margin: 0 }` in the print stylesheet so the browser doesn't add its
+own on top). The orientation toggle button next to "With Sign" flips the
+preview/export between portrait and landscape by swapping an injected
+`@page { size: A4 portrait|landscape }` rule at runtime
+(`js/soa-generator.js`, `applyOrientation`).

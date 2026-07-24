@@ -187,11 +187,11 @@
               </div>
               <div class="field">
                 <label for="fStatementNo">Statement #</label>
-                <input type="text" id="fStatementNo" placeholder="e.g. SOA-2026-0142" />
+                <input type="text" id="fStatementNo" placeholder="" />
               </div>
               <div class="field">
                 <label for="fCustomerId">Customer ID</label>
-                <input type="text" id="fCustomerId" placeholder="e.g. CUST-00231" />
+                <input type="text" id="fCustomerId" placeholder="" />
               </div>
               <div class="field">
                 <label for="fDueDate">Payment due date</label>
@@ -242,19 +242,33 @@
               <div class="card-title" style="margin-bottom:2px;">Preview</div>
               <div class="card-subtitle" style="margin-bottom:0;" id="resultSummary"></div>
             </div>
-            <div style="display:flex; gap:10px; align-items:center;">
+            <div class="preview-toolbar-actions">
+              <button type="button" class="btn-icon orientation-toggle" id="orientationToggleBtn" aria-label="Switch to landscape" title="Switch to landscape">
+                <span id="orientationIcon" class="orientation-icon">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="6" y="2.5" width="12" height="19" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M11 18.2h2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+                </span>
+              </button>
               <label class="with-sign-toggle" for="withSignCheckbox">
                 <input type="checkbox" id="withSignCheckbox" />
                 <span>With Sign</span>
               </label>
-              <button class="btn btn-secondary btn-sm" id="exportXlsxBtn">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 3v12m0 0l4-4m-4 4l-4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-                Download XLSX
-              </button>
-              <button class="btn btn-primary btn-sm" id="exportPdfBtn">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 3v12m0 0l4-4m-4 4l-4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-                Download PDF
-              </button>
+              <div class="download-menu" id="downloadMenu">
+                <button type="button" class="btn btn-primary btn-sm" id="downloadReportBtn" aria-haspopup="true" aria-expanded="false">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 3v12m0 0l4-4m-4 4l-4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                  Download Report
+                  <svg class="download-menu-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+                <div class="download-menu-panel" id="downloadMenuPanel" role="menu">
+                  <button type="button" class="download-menu-item" id="exportPdfBtn" role="menuitem">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M4 19V5a1 1 0 0 1 1-1h9l6 6v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1Z" stroke="currentColor" stroke-width="1.6"/><path d="M8 13h8M8 17h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                    Download PDF
+                  </button>
+                  <button type="button" class="download-menu-item" id="exportXlsxBtn" role="menuitem">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="16" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M3 9h18M9 9v11" stroke="currentColor" stroke-width="1.6"/></svg>
+                    Download XLSX
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -294,8 +308,6 @@
                     <th>Patient's Name</th>
                     <th>Procedures</th>
                     <th class="num">Charges</th>
-                    <th class="num">Pax</th>
-                    <th class="num">Line Total</th>
                   </tr>
                 </thead>
                 <tbody id="docTableBody">
@@ -303,7 +315,7 @@
                 </tbody>
                 <tfoot>
                   <tr class="soa-balance-row">
-                    <td colspan="5">Account Current Balance</td>
+                    <td colspan="3">Account Current Balance</td>
                     <td class="num" id="docCurrentBalance">₱0.00</td>
                   </tr>
                 </tfoot>

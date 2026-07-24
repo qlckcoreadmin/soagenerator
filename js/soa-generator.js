@@ -53,6 +53,14 @@ const SoaGenerator = (() => {
     els.withSign = document.getElementById("withSignCheckbox");
     els.exportPdfBtn = document.getElementById("exportPdfBtn");
     els.exportXlsxBtn = document.getElementById("exportXlsxBtn");
+
+    els.soaTemplate = document.getElementById("soa-template");
+    els.orientationToggleBtn = document.getElementById("orientationToggleBtn");
+    els.orientationIcon = document.getElementById("orientationIcon");
+
+    els.downloadMenu = document.getElementById("downloadMenu");
+    els.downloadReportBtn = document.getElementById("downloadReportBtn");
+    els.downloadMenuPanel = document.getElementById("downloadMenuPanel");
   }
 
   function peso(amount) {
@@ -202,22 +210,17 @@ const SoaGenerator = (() => {
     els.docCustomerId.textContent = meta.customerId || "—";
     els.docDueDate.textContent = meta.dueDate ? formatDate(meta.dueDate) : "—";
 
-    // Roughly paginate: insert a page-break class every N rows so
-    // html2pdf's css pagebreak mode respects the boundary cleanly.
-    const ROWS_PER_PAGE = 22;
-
-    els.docTableBody.innerHTML = rows.map((r, i) => {
-      const breakClass = (i > 0 && i % ROWS_PER_PAGE === 0) ? "soa-page-break" : "";
-      return `
-        <tr class="${breakClass}" style="page-break-inside: avoid;">
+    // Let the table flow continuously across printed pages: the table
+    // header repeats on each page (see the print stylesheet) instead of
+    // forcing a break every fixed number of rows, so the list never gets
+    // cut mid-page or restarts with an inconsistent gap.
+    els.docTableBody.innerHTML = rows.map((r) => `
+        <tr style="page-break-inside: avoid; break-inside: avoid;">
           <td>${formatDate(r.date)}</td>
           <td>${escapeHtml(r.patientName)}</td>
           <td>${escapeHtml(r.procedures)}</td>
           <td class="num">${peso(lineCharges(r))}</td>
-          <td class="num">${r.pax ?? 1}</td>
-          <td class="num">${peso(r.lineTotal)}</td>
-        </tr>`;
-    }).join("");
+        </tr>`).join("");
 
     const newCharges = rows.reduce((sum, r) => sum + (Number(r.lineTotal) || 0), 0);
     const excess = Number(meta.excess) || 0;
@@ -238,6 +241,58 @@ const SoaGenerator = (() => {
       `${rows.length} line item${rows.length === 1 ? "" : "s"} · ${meta.partner} · ${formatDate(meta.from)} – ${formatDate(meta.to)}`;
   }
 
+  /* ---------------- Orientation toggle (portrait / landscape) ---------------- */
+
+  let orientation = "portrait";
+
+  const ORIENTATION_ICONS = {
+    portrait: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="6" y="2.5" width="12" height="19" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M11 18.2h2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>`,
+    landscape: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="2.5" y="6" width="19" height="12" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M18.2 11v2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>`
+  };
+
+  function getOrientationStyleTag() {
+    let tag = document.getElementById("printOrientationStyle");
+    if (!tag) {
+      tag = document.createElement("style");
+      tag.id = "printOrientationStyle";
+      document.head.appendChild(tag);
+    }
+    return tag;
+  }
+
+  function applyOrientation(next) {
+    orientation = next;
+    const isLandscape = orientation === "landscape";
+
+    els.soaTemplate.classList.toggle("orientation-landscape", isLandscape);
+    els.orientationIcon.innerHTML = ORIENTATION_ICONS[orientation];
+
+    const nextLabel = isLandscape ? "Switch to portrait" : "Switch to landscape";
+    els.orientationToggleBtn.setAttribute("aria-label", nextLabel);
+    els.orientationToggleBtn.title = nextLabel;
+
+    // Narrow top margin (0.5in) on the @page rule itself so it repeats on
+    // every printed page, not just the first — a block's own padding-top
+    // only applies once, before its first line, not at each page break.
+    getOrientationStyleTag().textContent =
+      `@media print { @page { size: A4 ${orientation}; margin: 0.5in 0 0 0; } }`;
+  }
+
+  function toggleOrientation() {
+    applyOrientation(orientation === "portrait" ? "landscape" : "portrait");
+  }
+
+  /* ---------------- Download Report dropdown ---------------- */
+
+  function setDownloadMenuOpen(open) {
+    els.downloadMenu.classList.toggle("open", open);
+    els.downloadReportBtn.setAttribute("aria-expanded", String(open));
+  }
+
+  function toggleDownloadMenu() {
+    setDownloadMenuOpen(!els.downloadMenu.classList.contains("open"));
+  }
+
   function exportPdf() {
     // Delegates to the browser's native print flow (equivalent to Ctrl+P),
     // so the person can "Save as PDF" using the exact print-ready layout.
@@ -247,9 +302,9 @@ const SoaGenerator = (() => {
   function exportXlsx() {
     if (!currentRows.length) return;
 
-    const header = ["Date", "Patient's Name", "Procedures", "Charges", "Pax", "Line Total"];
+    const header = ["Date", "Patient's Name", "Procedures", "Charges"];
     const body = currentRows.map(r => [
-      formatDate(r.date), r.patientName, r.procedures, lineCharges(r), r.pax ?? 1, Number(r.lineTotal) || 0
+      formatDate(r.date), r.patientName, r.procedures, lineCharges(r)
     ]);
 
     const newCharges = currentRows.reduce((sum, r) => sum + (Number(r.lineTotal) || 0), 0);
@@ -298,9 +353,23 @@ const SoaGenerator = (() => {
 
     els.withSign.addEventListener("change", updateSignatureVisibility);
 
+    applyOrientation("portrait");
+    els.orientationToggleBtn.addEventListener("click", toggleOrientation);
+
+    els.downloadReportBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      toggleDownloadMenu();
+    });
+    document.addEventListener("click", (e) => {
+      if (!els.downloadMenu.contains(e.target)) setDownloadMenuOpen(false);
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") setDownloadMenuOpen(false);
+    });
+
     els.form.addEventListener("submit", handleGenerate);
-    els.exportPdfBtn.addEventListener("click", exportPdf);
-    els.exportXlsxBtn.addEventListener("click", exportXlsx);
+    els.exportPdfBtn.addEventListener("click", () => { setDownloadMenuOpen(false); exportPdf(); });
+    els.exportXlsxBtn.addEventListener("click", () => { setDownloadMenuOpen(false); exportXlsx(); });
 
     // Ctrl+P / Cmd+P triggers the print dialog
     document.addEventListener("keydown", (e) => {
