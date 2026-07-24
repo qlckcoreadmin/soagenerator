@@ -119,98 +119,104 @@
 
         <!-- ===== Step 1: Company full name ===== -->
         <div class="card step-card" id="step1Card">
-          <div class="step-header">
-            <div class="step-badge">1</div>
-            <div>
-              <div class="card-title" style="margin-bottom:2px;">Company Name</div>
-              <div class="card-subtitle" style="margin-bottom:0;">Enter the full company name exactly as it should appear on the printed statement.</div>
+          <div class="step-collapse-inner">
+            <div class="step-header">
+              <div class="step-badge">1</div>
+              <div>
+                <div class="card-title" style="margin-bottom:2px;">Company Name</div>
+                <div class="card-subtitle" style="margin-bottom:0;">Enter the full company name exactly as it should appear on the printed statement.</div>
+              </div>
             </div>
-          </div>
 
-          <div class="step-body">
-            <div class="field" style="max-width:420px;">
-              <label for="fCompanyName">Company full name</label>
-              <input type="text" id="fCompanyName" placeholder="" autocomplete="off" />
-            </div>
-            <div class="form-actions">
-              <button type="button" class="btn btn-primary" id="step1ContinueBtn">
-                Continue to Filters
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              </button>
-              <span id="step1Hint" class="field-hint"></span>
+            <div class="step-body">
+              <div class="field" style="max-width:420px;">
+                <label for="fCompanyName">Company full name</label>
+                <input type="text" id="fCompanyName" placeholder="" autocomplete="off" />
+              </div>
+              <div class="form-actions">
+                <button type="button" class="btn btn-primary" id="step1ContinueBtn">
+                  Continue to Filters
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+                <span id="step1Hint" class="field-hint"></span>
+              </div>
             </div>
           </div>
         </div>
 
         <!-- ===== Step 1 (collapsed) summary bar ===== -->
-        <button type="button" class="step1-summary-bar hidden" id="step1SummaryBar">
-          <span class="step1-summary-left">
-            <span class="step-badge done">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <button type="button" class="step1-summary-bar hidden collapsed" id="step1SummaryBar">
+          <span class="step1-summary-inner">
+            <span class="step1-summary-left">
+              <span class="step-badge done">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+              <span class="step1-summary-text">
+                <span class="step1-summary-label">Company Name</span>
+                <span class="step1-summary-value" id="step1SummaryValue">—</span>
+              </span>
             </span>
-            <span class="step1-summary-text">
-              <span class="step1-summary-label">Company Name</span>
-              <span class="step1-summary-value" id="step1SummaryValue">—</span>
+            <span class="step1-summary-edit">
+              Edit
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M4 21l1-4L16.5 5.5a2.1 2.1 0 0 1 3 3L8 20l-4 1Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
             </span>
-          </span>
-          <span class="step1-summary-edit">
-            Edit
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M4 21l1-4L16.5 5.5a2.1 2.1 0 0 1 3 3L8 20l-4 1Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
           </span>
         </button>
 
         <!-- ===== Step 2: Filters ===== -->
-        <div class="card hidden" id="step2Card">
-          <div class="step-header">
-            <div class="step-badge">2</div>
-            <div>
-              <div class="card-title" style="margin-bottom:2px;">Filters</div>
-              <div class="card-subtitle" style="margin-bottom:0;">Select a partner and date range to pull matching transactions.</div>
+        <div class="card hidden collapsed" id="step2Card">
+          <div class="step-collapse-inner">
+            <div class="step-header">
+              <div class="step-badge">2</div>
+              <div>
+                <div class="card-title" style="margin-bottom:2px;">Filters</div>
+                <div class="card-subtitle" style="margin-bottom:0;">Select a partner and date range to pull matching transactions.</div>
+              </div>
             </div>
+
+            <form id="soaFilterForm">
+              <div class="form-grid">
+                <div class="field">
+                  <label for="fPartner">Partner</label>
+                  <select id="fPartner" required>
+                    <option value="">Loading partners…</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="fFrom">Date from</label>
+                  <input type="date" id="fFrom" required />
+                </div>
+                <div class="field">
+                  <label for="fTo">Date to</label>
+                  <input type="date" id="fTo" required />
+                </div>
+                <div class="field">
+                  <label for="fStatementNo">Statement #</label>
+                  <input type="text" id="fStatementNo" placeholder="" />
+                </div>
+                <div class="field">
+                  <label for="fCustomerId">Customer ID</label>
+                  <input type="text" id="fCustomerId" placeholder="" />
+                </div>
+                <div class="field">
+                  <label for="fDueDate">Payment due date</label>
+                  <input type="date" id="fDueDate" />
+                </div>
+                <div class="field">
+                  <label for="fExcess">Excess payment (₱)</label>
+                  <input type="number" id="fExcess" step="0.01" min="0" placeholder="0.00" />
+                </div>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary" id="generateBtn">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  Generate
+                </button>
+                <span id="filterStatus" class="field-hint"></span>
+              </div>
+            </form>
           </div>
-
-          <form id="soaFilterForm">
-            <div class="form-grid">
-              <div class="field">
-                <label for="fPartner">Partner</label>
-                <select id="fPartner" required>
-                  <option value="">Loading partners…</option>
-                </select>
-              </div>
-              <div class="field">
-                <label for="fFrom">Date from</label>
-                <input type="date" id="fFrom" required />
-              </div>
-              <div class="field">
-                <label for="fTo">Date to</label>
-                <input type="date" id="fTo" required />
-              </div>
-              <div class="field">
-                <label for="fStatementNo">Statement #</label>
-                <input type="text" id="fStatementNo" placeholder="" />
-              </div>
-              <div class="field">
-                <label for="fCustomerId">Customer ID</label>
-                <input type="text" id="fCustomerId" placeholder="" />
-              </div>
-              <div class="field">
-                <label for="fDueDate">Payment due date</label>
-                <input type="date" id="fDueDate" />
-              </div>
-              <div class="field">
-                <label for="fExcess">Excess payment (₱)</label>
-                <input type="number" id="fExcess" step="0.01" min="0" placeholder="0.00" />
-              </div>
-            </div>
-
-            <div class="form-actions">
-              <button type="submit" class="btn btn-primary" id="generateBtn">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                Generate
-              </button>
-              <span id="filterStatus" class="field-hint"></span>
-            </div>
-          </form>
         </div>
 
         <!-- Loading -->

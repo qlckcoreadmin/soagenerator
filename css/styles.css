@@ -319,16 +319,33 @@ button {
    Step 1 / Step 2 flow
    ========================================================= */
 
-.step-card {
-  transition: opacity 0.3s ease, max-height 0.35s ease, margin 0.35s ease,
-              padding-top 0.35s ease, padding-bottom 0.35s ease, border-color 0.3s ease;
+.step-card,
+.step1-summary-bar,
+#step2Card {
+  display: grid;
+  grid-template-rows: 1fr;
   overflow: hidden;
-  max-height: 400px;
+  transition:
+    grid-template-rows 0.38s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.26s cubic-bezier(0.4, 0, 0.2, 1),
+    padding-top 0.38s cubic-bezier(0.4, 0, 0.2, 1),
+    padding-bottom 0.38s cubic-bezier(0.4, 0, 0.2, 1),
+    margin-top 0.38s cubic-bezier(0.4, 0, 0.2, 1),
+    margin-bottom 0.38s cubic-bezier(0.4, 0, 0.2, 1),
+    border-color 0.26s ease,
+    box-shadow 0.2s ease;
 }
 
-.step-card.collapsed {
+.step1-summary-bar,
+#step2Card {
+  margin-top: 20px;
+}
+
+.step-card.collapsed,
+.step1-summary-bar.collapsed,
+#step2Card.collapsed {
+  grid-template-rows: 0fr;
   opacity: 0;
-  max-height: 0;
   padding-top: 0;
   padding-bottom: 0;
   margin-top: 0;
@@ -336,6 +353,11 @@ button {
   border-color: transparent;
   box-shadow: none;
   pointer-events: none;
+}
+
+.step-collapse-inner {
+  min-height: 0;
+  overflow: hidden;
 }
 
 .step-header {
@@ -363,10 +385,6 @@ button {
 
 .step1-summary-bar {
   width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
@@ -374,13 +392,21 @@ button {
   padding: 14px 20px;
   font-family: inherit;
   text-align: left;
-  animation: soaFadeSlideIn 0.3s ease;
-  transition: box-shadow 0.15s ease, border-color 0.15s ease;
+  cursor: pointer;
 }
 
 .step1-summary-bar:hover {
   box-shadow: var(--shadow-hover);
   border-color: #DEDAF7;
+}
+
+.step1-summary-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .step1-summary-left {
@@ -422,15 +448,6 @@ button {
   font-weight: 600;
   color: var(--color-primary);
   flex-shrink: 0;
-}
-
-#step2Card {
-  animation: soaFadeSlideIn 0.35s ease;
-}
-
-@keyframes soaFadeSlideIn {
-  from { opacity: 0; transform: translateY(-8px); }
-  to { opacity: 1; transform: translateY(0); }
 }
 
 /* =========================================================

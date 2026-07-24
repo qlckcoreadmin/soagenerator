@@ -106,6 +106,30 @@ const SoaGenerator = (() => {
 
   /* ---------------- Step 1 / Step 2 flow ---------------- */
 
+  // Smoothly grows a collapsed step panel back to its natural height.
+  // Panels stay display:none ("hidden") while collapsed so their fields
+  // are unfocusable/unreachable by screen readers; we drop that first,
+  // force a reflow so the 0fr resting state is registered, then release
+  // "collapsed" on the next frame so the browser animates 0fr -> 1fr.
+  function expandStep(el) {
+    el.classList.remove("hidden");
+    void el.offsetHeight;
+    requestAnimationFrame(() => el.classList.remove("collapsed"));
+  }
+
+  // Smoothly shrinks a step panel to nothing, then re-hides it with
+  // display:none once the animation finishes so it's fully removed
+  // from layout, tab order, and the accessibility tree.
+  function collapseStep(el) {
+    el.classList.add("collapsed");
+    const onEnd = (e) => {
+      if (e.target !== el || e.propertyName !== "grid-template-rows") return;
+      el.removeEventListener("transitionend", onEnd);
+      el.classList.add("hidden");
+    };
+    el.addEventListener("transitionend", onEnd);
+  }
+
   function handleStep1Continue() {
     const name = els.companyName.value.trim();
     if (!name) {
@@ -117,15 +141,15 @@ const SoaGenerator = (() => {
     companyFullName = name;
 
     els.step1SummaryValue.textContent = companyFullName;
-    els.step1Card.classList.add("collapsed");
-    els.step1SummaryBar.classList.remove("hidden");
-    els.step2Card.classList.remove("hidden");
+    collapseStep(els.step1Card);
+    expandStep(els.step1SummaryBar);
+    expandStep(els.step2Card);
   }
 
   function handleStep1Edit() {
-    els.step1Card.classList.remove("collapsed");
-    els.step1SummaryBar.classList.add("hidden");
-    els.step2Card.classList.add("hidden");
+    expandStep(els.step1Card);
+    collapseStep(els.step1SummaryBar);
+    collapseStep(els.step2Card);
     els.companyName.focus();
     // Editing the company invalidates whatever preview is on screen.
     setState("idle");
